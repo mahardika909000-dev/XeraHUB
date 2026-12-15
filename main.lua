@@ -1,42 +1,47 @@
-local CoreGui = game:GetService("CoreGui")
+-- ============================================
+-- XeraHUB Loader
+-- ============================================
+local VERSION  = "1.0"
+local HUB_NAME = "XeraHUB"
 
-local function showError(msg)
-    local gui = Instance.new("ScreenGui")
-    gui.Name = "XeraErr"
-    gui.ResetOnSpawn = false
-    gui.Parent = CoreGui
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1, 0, 0, 100)
-    l.Position = UDim2.new(0, 0, 0, 50)
-    l.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-    l.TextColor3 = Color3.fromRGB(255, 80, 80)
-    l.Text = tostring(msg)
-    l.TextScaled = true
-    l.TextWrapped = true
-    l.Parent = gui
+local BASE_URL = "https://raw.githubusercontent.com/mahardika909000-dev/XeraHUB/main/"
+
+local games = {
+    [6701277882]  = "fish_it.lua",
+    [9691752199]  = "sawah_indo.lua",
+    [7326934954]  = "99_nitf.lua",
+    [8316902627]  = "pvb.lua",
+    [9721900284]  = "fishzar.lua",
+    [9546331833]  = "sambung_kata.lua",
+    [6739698191]  = "vd.lua",
+    [9465913467]  = "is.lua",
+    [994732206]   = "blox_fruit.lua",
+    [9186719164]  = "sp.lua",
+    [10200395747] = "gag2.lua",
+    [10765288803] = "bsae.lua",
+    [10774764208] = "anime_pixels.lua",
+    [10766972131] = "throw_a_food.lua",
+}
+
+local universeId = game.GameId
+local fileName   = games[universeId]
+
+if not fileName then
+    warn("[XeraHUB] Game belum didukung! GameId: " .. tostring(universeId))
+    return
 end
 
-local url = "https://raw.githubusercontent.com/mahardika909000-dev/XeraHUB/main/fish_it.lua"
+local url = BASE_URL .. fileName
 
-local ok, res = pcall(function()
-    return game:HttpGet(url)
+local ok, err = pcall(function()
+    local source = game:HttpGet(url)
+    local fn, loadErr = loadstring(source)
+    if not fn then
+        error("loadstring error: " .. tostring(loadErr))
+    end
+    fn()
 end)
 
 if not ok then
-    showError("HttpGet gagal: " .. tostring(res))
-    return
+    warn("[XeraHUB] Gagal load: " .. tostring(err))
 end
-
-local fn, loadErr = loadstring(res)
-if not fn then
-    showError("Loadstring gagal: " .. tostring(loadErr))
-    return
-end
-
-local runOk, runErr = pcall(fn)
-if not runOk then
-    showError("Error saat jalan: " .. tostring(runErr))
-    return
-end
-
-showError("SEMUA BERHASIL! Cek GUI di layar.")

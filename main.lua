@@ -4,7 +4,7 @@
 local VERSION  = "1.0"
 local HUB_NAME = "XeraHUB"
 
-local BASE_URL = "https://raw.githubusercontent.com/USERNAME/REPO/main/"
+local BASE_URL = "https://raw.githubusercontent.com/mahardika909000-dev/XeraHUB/main/"
 
 local games = {
     -- [GameId] = "nama_file.lua"

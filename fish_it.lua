@@ -1,35 +1,45 @@
--- fish_it.lua
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "FishItUI"
-ScreenGui.ResetOnSpawn = false
-ScreenGui.Parent = game:GetService("CoreGui")
+-- ============================================
+-- XeraHUB - Fish It Webhook Notifier
+-- ============================================
+local WEBHOOK_URL = "https://discord.com/api/webhooks/ISI_WEBHOOK_KAMU"
 
-local Frame = Instance.new("Frame")
-Frame.Size = UDim2.new(0, 200, 0, 100)
-Frame.Position = UDim2.new(0, 20, 0, 20)
-Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-Frame.Parent = ScreenGui
+local function sendWebhook(content)
+    local data = {
+        ["content"] = content,
+        ["username"] = "XeraHUB Catcher",
+        ["avatar_url"] = "https://i.imgur.com/0X1.gif"
+    }
+    
+    local json = game:GetService("HttpService"):JSONEncode(data)
+    
+    pcall(function()
+        request({
+            Url = WEBHOOK_URL,
+            Method = "POST",
+            Headers = { ["Content-Type"] = "application/json" },
+            Body = json
+        })
+    end)
+end
 
-local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, 0, 0, 30)
-Title.BackgroundTransparency = 1
-Title.Text = "XeraHUB - Fish It"
-Title.TextColor3 = Color3.fromRGB(0, 255, 150)
-Title.Font = Enum.Font.GothamBold
-Title.TextSize = 16
-Title.Parent = Frame
+-- Deteksi Chat Server
+local TextChatService = game:GetService("TextChatService")
 
-local Button = Instance.new("TextButton")
-Button.Size = UDim2.new(1, -20, 0, 40)
-Button.Position = UDim2.new(0, 10, 0, 40)
-Button.BackgroundColor3 = Color3.fromRGB(0, 150, 100)
-Button.Text = "Auto Fish (Contoh)"
-Button.TextColor3 = Color3.fromRGB(255, 255, 255)
-Button.Font = Enum.Font.Gotham
-Button.TextSize = 14
-Button.Parent = Frame
+TextChatService.OnIncomingMessage = function(message)
+    local text = message.Text
+    local senderName = message.TextSource and message.TextSource.Name or "Unknown"
 
-Button.MouseButton1Click:Connect(function()
-    -- Isi logika auto fish kamu di sini
-    print("Auto Fish ditekan!")
-end)
+    -- Logika deteksi sederhana (perlu disesuaikan dengan format chat game Fish It)
+    -- Contoh format chat: "PlayerName caught a Golden Big Fish!"
+    if string.find(text, "caught") or string.find(text, "Fish") or string.find(text, "Big") then
+        
+        local embed = string.format(
+            "**🎣 Tangkapan Baru!**\n**Player:** %s\n**Pesan:** %s",
+            senderName, text
+        )
+        
+        sendWebhook(embed)
+    end
+end
+
+print("XeraHUB Webhook Notifier aktif!")

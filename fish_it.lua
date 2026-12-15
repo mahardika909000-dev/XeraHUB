@@ -1,1 +1,5 @@
-print("XeraHUB: Fish It script berhasil dimuat!")
+game:GetService("StarterGui"):SetCore("SendNotification", {
+    Title = "XeraHUB",
+    Text = "Fish It script berhasil dimuat!",
+    Duration = 5
+})

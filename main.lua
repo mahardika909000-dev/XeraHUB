@@ -23,23 +23,13 @@ local games = {
     [10766972131] = "throw_a_food.lua",
 }
 
-local function log(msg)
-    print(string.format("[%s v%s] %s", HUB_NAME, VERSION, msg))
-end
-
 local universeId = game.GameId
-local placeId    = game.PlaceId
 local fileName   = games[universeId]
 
-log(string.format("PlaceId: %d | UniverseId: %d", placeId, universeId))
-
 if not fileName then
-    warn(string.format("[%s] Game belum didukung! PlaceId: %d | UniverseId: %d", HUB_NAME, placeId, universeId))
+    warn("[XeraHUB] Game belum didukung! GameId: " .. tostring(universeId))
     return
 end
-
-log(string.format("Game didukung! UniverseId: %d", universeId))
-log("Loading script...")
 
 local url = BASE_URL .. fileName
 
@@ -53,5 +43,5 @@ local ok, err = pcall(function()
 end)
 
 if not ok then
-    warn(string.format("[%s] Gagal load script: %s", HUB_NAME, tostring(err)))
+    warn("[XeraHUB] Gagal load: " .. tostring(err))
 end

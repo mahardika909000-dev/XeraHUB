@@ -1,50 +1,54 @@
--- Versi simpel untuk tes
+-- ============================================
+-- XeraHUB - Chat Scanner (Cek Raw Text)
+-- ============================================
 local CoreGui = game:GetService("CoreGui")
+local TextChatService = game:GetService("TextChatService")
 
-if CoreGui:FindFirstChild("XeraFishGUI") then
-    CoreGui.XeraFishGUI:Destroy()
+if CoreGui:FindFirstChild("XeraScanner") then
+    CoreGui.XeraScanner:Destroy()
 end
 
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "XeraFishGUI"
+ScreenGui.Name = "XeraScanner"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.Parent = CoreGui
 
 local Frame = Instance.new("Frame")
-Frame.Size = UDim2.new(0, 300, 0, 150)
+Frame.Size = UDim2.new(0, 400, 0, 200)
 Frame.Position = UDim2.new(0, 20, 0, 20)
-Frame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
 Frame.Parent = ScreenGui
 
-local Label = Instance.new("TextLabel")
-Label.Size = UDim2.new(1, -20, 0, 40)
-Label.Position = UDim2.new(0, 10, 0, 10)
-Label.BackgroundTransparency = 1
-Label.Text = "XeraHUB GUI Test - Berhasil!"
-Label.TextColor3 = Color3.fromRGB(0, 255, 150)
-Label.Font = Enum.Font.GothamBold
-Label.TextSize = 16
-Label.Parent = Frame
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 25)
+Title.Text = "XeraHUB Chat Scanner (Raw Text)"
+Title.TextColor3 = Color3.fromRGB(0, 255, 150)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 13
+Title.Parent = Frame
 
-local UrlBox = Instance.new("TextBox")
-UrlBox.Size = UDim2.new(1, -20, 0, 35)
-UrlBox.Position = UDim2.new(0, 10, 0, 55)
-UrlBox.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
-UrlBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-UrlBox.PlaceholderText = "Paste URL Webhook di sini..."
-UrlBox.Text = ""
-UrlBox.Font = Enum.Font.Code
-UrlBox.TextSize = 12
-UrlBox.Parent = Frame
+local LogBox = Instance.new("TextBox")
+LogBox.Size = UDim2.new(1, -10, 1, -35)
+LogBox.Position = UDim2.new(0, 5, 0, 30)
+LogBox.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
+LogBox.TextColor3 = Color3.fromRGB(200, 200, 200)
+LogBox.Text = "Menunggu chat server..."
+LogBox.Font = Enum.Font.Code
+LogBox.TextSize = 11
+LogBox.TextWrapped = true
+LogBox.TextEditable = false
+LogBox.TextXAlignment = Enum.TextXAlignment.Left
+LogBox.TextYAlignment = Enum.TextYAlignment.Top
+LogBox.Parent = Frame
 
-local SaveBtn = Instance.new("TextButton")
-SaveBtn.Size = UDim2.new(1, -20, 0, 30)
-SaveBtn.Position = UDim2.new(0, 10, 0, 100)
-SaveBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 100)
-SaveBtn.Text = "Simpan URL"
-SaveBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-SaveBtn.Font = Enum.Font.GothamBold
-SaveBtn.TextSize = 13
-SaveBtn.Parent = Frame
+local function addLog(text)
+    LogBox.Text = text .. "\n" .. LogBox.Text
+end
 
-print("XeraHUB GUI Loaded!")
+TextChatService.OnIncomingMessage = function(message)
+    local raw = message.Text
+    local sender = message.TextSource and message.TextSource.Name or "?"
+    addLog("[" .. sender .. "]: " .. tostring(raw))
+end
+
+print("XeraHUB Chat Scanner aktif!")

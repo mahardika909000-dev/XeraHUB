@@ -7,7 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
 
 -- GANTI dengan webhook kamu sendiri
-local WEBHOOK_URL = "https://discord.com/api/webhooks/XXXX/XXXX"
+local WEBHOOK_URL = "https://discord.com/api/webhooks/1581501430613934130/UYt9PJzvXCNb1gLm9bFcNdhCSjXSD1qQkfjQZ5VIYrj2DVPeL-Q-_udHOAt3JXQ4oLM7"
 
 local function sendLog(remoteName, args)
     local lines = {}

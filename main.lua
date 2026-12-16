@@ -1,47 +1,77 @@
 -- ============================================
--- XeraHUB Loader
+-- XeraHUB - Fish It
 -- ============================================
-local VERSION  = "1.0"
+local VERSION  = "1.1"
 local HUB_NAME = "XeraHUB"
+local BRANCH   = "main" -- ganti ke tag rilis untuk versi stabil
+local BASE_URL = "https://raw.githubusercontent.com/mahardika909000-dev/XeraHUB/" .. BRANCH .. "/"
 
-local BASE_URL = "https://raw.githubusercontent.com/mahardika909000-dev/XeraHUB/main/"
+local GAME_ID   = 6701277882
+local GAME_NAME = "Fish It"
+local FILE_NAME = "fish_it.lua"
+local MAX_RETRY = 3
 
-local games = {
-    [6701277882]  = "fish_it.lua",
-    [9691752199]  = "sawah_indo.lua",
-    [7326934954]  = "99_nitf.lua",
-    [8316902627]  = "pvb.lua",
-    [9721900284]  = "fishzar.lua",
-    [9546331833]  = "sambung_kata.lua",
-    [6739698191]  = "vd.lua",
-    [9465913467]  = "is.lua",
-    [994732206]   = "blox_fruit.lua",
-    [9186719164]  = "sp.lua",
-    [10200395747] = "gag2.lua",
-    [10765288803] = "bsae.lua",
-    [10774764208] = "anime_pixels.lua",
-    [10766972131] = "throw_a_food.lua",
-}
-
-local universeId = game.GameId
-local fileName   = games[universeId]
-
-if not fileName then
-    warn("[XeraHUB] Game belum didukung! GameId: " .. tostring(universeId))
+-- Cegah eksekusi ganda
+local env = (getgenv and getgenv()) or _G
+if env.XeraHUB_Loaded then
+    warn("[" .. HUB_NAME .. "] Sudah berjalan.")
     return
 end
 
-local url = BASE_URL .. fileName
+local function notify(text, duration)
+    pcall(function()
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = HUB_NAME .. " v" .. VERSION,
+            Text = text,
+            Duration = duration or 5,
+        })
+    end)
+    print("[" .. HUB_NAME .. "] " .. text)
+end
 
-local ok, err = pcall(function()
-    local source = game:HttpGet(url)
-    local fn, loadErr = loadstring(source)
-    if not fn then
-        error("loadstring error: " .. tostring(loadErr))
+-- Cek executor
+if type(loadstring) ~= "function" or not pcall(function() return game.HttpGet end) then
+    notify("Executor tidak mendukung loadstring/HttpGet.", 8)
+    return
+end
+
+-- Cek game
+if game.GameId ~= GAME_ID then
+    notify("Script ini khusus " .. GAME_NAME .. " (GameId kamu: " .. tostring(game.GameId) .. ")", 8)
+    return
+end
+
+local function fetch(url)
+    local lastErr
+    for attempt = 1, MAX_RETRY do
+        local ok, res = pcall(game.HttpGet, game, url)
+        if ok and type(res) == "string" and #res > 0 then
+            return res
+        end
+        lastErr = res
+        task.wait(attempt)
     end
-    fn()
-end)
+    return nil, tostring(lastErr)
+end
 
+local source, fetchErr = fetch(BASE_URL .. FILE_NAME)
+if not source then
+    notify("Gagal mengunduh " .. GAME_NAME .. ": " .. fetchErr, 8)
+    return
+end
+
+local fn, compileErr = loadstring(source)
+if not fn then
+    notify("Error kompilasi: " .. tostring(compileErr), 8)
+    return
+end
+
+env.XeraHUB_Loaded = true
+notify("Memuat " .. GAME_NAME .. "...", 3)
+
+local ok, runErr = xpcall(fn, debug.traceback)
 if not ok then
-    warn("[XeraHUB] Gagal load: " .. tostring(err))
+    env.XeraHUB_Loaded = false
+    notify("Error saat menjalankan. Lihat console.", 8)
+    warn("[" .. HUB_NAME .. "] " .. tostring(runErr))
 end
